@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz by Naseeb</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333;
+        }
+        .container {
+            background: white; padding: 40px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 650px; width: 100%; text-align: center;
+        }
+        h1 { color: #764ba2; margin-bottom: 30px; font-size: 28px; }
+        h2 { color: #667eea; margin: 20px 0; }
+        button {
+            background: #667eea; color: white; border: none; padding: 15px 30px; margin: 10px;
+            border-radius: 10px; cursor: pointer; font-size: 16px; transition: all 0.3s; font-weight: bold;
+        }
+        button:hover { background: #764ba2; transform: translateY(-2px); }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        input[type="number"] {
+            padding: 15px; font-size: 18px; border: 2px solid #ddd; border-radius: 10px;
+            width: 100px; margin: 20px 0; text-align: center;
+        }
+        .options { margin: 30px 0; }
+        .option {
+            margin: 15px 0; font-size: 18px; text-align: left; padding: 12px;
+            background: #f8f9fa; border-radius: 10px; cursor: pointer; transition: all 0.2s;
+        }
+        .option:hover { background: #e9ecef; }
+        .option input[type="radio"] { margin-right: 10px; transform: scale(1.3); }
+        .option label { cursor: pointer; display: block; }
+        #timer { font-size: 28px; color: #e74c3c; font-weight: bold; margin-bottom: 20px; }
+        .result-item {
+            font-size: 20px; margin: 15px 0; padding: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2); color: white;
+            border-radius: 10px; font-weight: bold;
+        }
+        .hidden { display: none !important; }
+        .btn-group { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        @media (max-width: 480px) {
+            .container { padding: 20px; }
+            button { padding: 12px 20px; font-size: 14px; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome -->
+        <div id="welcome">
+            <h1>Welcome to Quiz by Naseeb</h1>
+            <button onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <!-- Subject Selection -->
+        <div id="subject" class="hidden">
+            <h2>Choose Subject</h2>
+            <div class="btn-group">
+                <button onclick="selectSubject('english')">English Quiz</button>
+                <button onclick="selectSubject('math')">Math Quiz</button>
+            </div>
+        </div>
+
+        <!-- Number of Questions -->
+        <div id="numq" class="hidden">
+            <h2>How many questions? (1-50)</h2>
+            <input type="number" id="numInput" min="1" max="50" value="30">
+            <br>
+            <button onclick="startTest()">Start Test</button>
+        </div>
+
+        <!-- Quiz -->
+        <div id="quiz" class="hidden">
+            <div id="timer">Time: 00:00</div>
+            <h2 id="question"></h2>
+            <div id="options" class="options"></div>
+            <div class="btn-group">
+                <button id="continueBtn" onclick="continueQuiz()" disabled>Continue</button>
+                <button id="submitBtn" onclick="submitQuiz()">Submit</button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="hidden">
+            <h2>Quiz Results</h2>
+            <div class="result-item">Total Questions: <span id="totalQ"></span></div>
+            <div class="result-item">Attempted: <span id="attempted"></span></div>
+            <div class="result-item">Correct: <span id="correct"></span></div>
+            <div class="result-item">Wrong: <span id="wrong"></span></div>
+            <div class="result-item">Time Taken: <span id="timeTaken"></span></div>
+            <button onclick="restartQuiz()">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // === ENGLISH QUESTIONS (178) - ALL 4 OPTIONS ===
+        const englishQuestions = [
+            {question: "Which word is an abstract noun?", options: ["courage", "honesty", "mountain", "river"], correct: 1},
+            {question: "Identify the adjective of quality.", options: ["tall", "five", "honest", "first"], correct: 2},
+            {question: "Which is a collective noun?", options: ["pen", "cat", "flock", "garden"], correct: 2},
+            {question: "Identify the adverb of manner.", options: ["tomorrow", "quickly", "often", "seldom"], correct: 1},
+            {question: "Which is a demonstrative pronoun?", options: ["he", "those", "them", "his"], correct: 1},
+            {question: "Which is a reflexive pronoun?", options: ["him", "his", "himself", "they"], correct: 2},
+            {question: "Which is an interrogative pronoun?", options: ["those", "their", "who", "her"], correct: 2},
+            {question: "Choose the preposition.", options: ["because", "since", "under", "quickly"], correct: 2},
+            {question: "Identify the conjunction.", options: ["near", "although", "high", "very"], correct: 1},
+            {question: "Which is a proper noun?", options: ["month", "city", "Karachi", "boy"], correct: 2},
+            {question: "Which is a common noun?", options: ["Ali", "teacher", "Pakistan", "Urdu"], correct: 1},
+            {question: "Identify the verb: They completed the task.", options: ["they", "task", "completed", "the"], correct: 2},
+            {question: "Which has a linking verb?", options: ["She sang loudly.", "They painted the wall.", "The soup tastes delicious.", "He jumped quickly."], correct: 2},
+            {question: "Which is transitive?", options: ["sleep", "read", "go", "sit"], correct: 1},
+            {question: "Which is intransitive?", options: ["give", "sleep", "build", "show"], correct: 1},
+            {question: "Adjective of number:", options: ["tall", "three", "red", "we"], correct: 1},
+            {question: "Possessive pronoun:", options: ["her", "ours", "them", "ours"], correct: 1},
+            {question: "Distributive pronoun:", options: ["they", "each", "us", "ours"], correct: 1},
+            {question: "Indefinite pronoun:", options: ["who", "which", "someone", "play"], correct: 2},
+            {question: "Relative pronoun:", options: ["his", "that", "them", "goes"], correct: 1},
+            {question: "She ___ her work before lunch.", options: ["finishes", "finishing", "finished", "done"], correct: 2},
+            {question: "We ___ in this city since 2010.", options: ["lived", "live", "have lived", "living"], correct: 2},
+            {question: "By next week, they ___ the project.", options: ["complete", "completed", "will have completed", "completing"], correct: 2},
+            {question: "If it rains, we ___ at home.", options: ["stayed", "stay", "will stay", "staying"], correct: 2},
+            {question: "When I reached, they ___ left.", options: ["have", "had", "has", "will have"], correct: 1},
+            {question: "She ___ her homework now.", options: ["do", "did", "is doing", "finish"], correct: 2},
+            {question: "They ___ to Lahore last month.", options: ["go", "going", "went", "living"], correct: 2},
+            {question: "She ___ a letter yesterday.", options: ["write", "writing", "wrote", "writes"], correct: 2},
+            {question: "The sun ___ in the east.", options: ["rise", "rises", "rose", "rising"], correct: 1},
+            {question: "The players ___ cricket every evening.", options: ["play", "played", "playing", "plays"], correct: 0},
+            {question: "He ___ a new car next year.", options: ["buy", "bought", "will buy", "buying"], correct: 2},
+            {question: "They ___ not at home yesterday.", options: ["is", "are", "were", "goes"], correct: 2},
+            {question: "She ___ in class daily.", options: ["speak", "spoke", "speaks", "speaking"], correct: 2},
+            {question: "They ___ the match tomorrow.", options: ["play", "played", "will play", "playing"], correct: 2},
+            {question: "He ___ to school every day.", options: ["go", "gone", "goes", "present"], correct: 2},
+            {question: "We ___ English since morning.", options: ["studied", "studying", "have been studying", "study"], correct: 2},
+            {question: "Ali ___ already ___ his work.", options: ["has write", "had write", "has written", "had wrote"], correct: 2},
+            {question: "She ___ to visit her aunt yesterday.", options: ["go", "going", "went", "study"], correct: 2},
+            {question: "They ___ dinner when the guest arrived.", options: ["eat", "eaten", "were eating", "achievement"], correct: 2},
+            {question: "The bell ___ before the class ended.", options: ["ring", "rings", "had rung", "late"], correct: 2},
+            {question: "Synonym of “ancient” is:", options: ["modern", "old", "help", "goes"], correct: 1},
+            {question: "Antonym of “victory” is:", options: ["success", "defeat", "prize", "weak"], correct: 1},
+            {question: "Synonym of “rapid” is:", options: ["slow", "fast", "coward", "daring"], correct: 1},
+            {question: "Antonym of “brave” is:", options: ["strong", "bold", "coward", "buying"], correct: 2},
+            {question: "Synonym of “assist” is:", options: ["refuse", "ignore", "help", "goes"], correct: 2},
+            {question: "Antonym of “expand” is:", options: ["stretch", "big", "shrink", "stop"], correct: 2},
+            {question: "Synonym of “fragile” is:", options: ["strong", "delicate", "solid", "hard"], correct: 1},
+            {question: "Antonym of “false” is:", options: ["wrong", "true", "fake", "right"], correct: 1},
+            {question: "Synonym of “tiny” is:", options: ["huge", "small", "light", "large"], correct: 1},
+            {question: "Antonym of “scarce” is:", options: ["rare", "abundant", "little", "scanty"], correct: 1},
+            {question: "Synonym of “reply” is:", options: ["silence", "mad", "answer", "refuse"], correct: 2},
+            {question: "Antonym of “beautiful” is:", options: ["fair", "ugly", "neat", "pretty"], correct: 1},
+            {question: "Synonym of “purchase” is:", options: ["sell", "buy", "borrow", "lend"], correct: 1},
+            {question: "Antonym of “lazy” is:", options: ["slow", "active", "weak", "hard"], correct: 1},
+            {question: "Synonym of “error” is:", options: ["correct", "mistake", "right", "wrong"], correct: 1},
+            {question: "Antonym of “strong” is:", options: ["firm", "weak", "solid", "powerful"], correct: 1},
+            {question: "Synonym of “begin” is:", options: ["end", "start", "close", "finish"], correct: 1},
+            {question: "Antonym of “victim” is:", options: ["loser", "sufferer", "winner", "brave"], correct: 2},
+            {question: "Synonym of “angry” is:", options: ["calm", "mad", "weak", "peaceful"], correct: 1},
+            {question: "Antonym of “day” is:", options: ["sun", "night", "morning", "dark"], correct: 1},
+            {question: "Correct spelling is:", options: ["occassion", "ocasion", "occasion", "occassionn"], correct: 2},
+            {question: "Correct spelling is:", options: ["recive", "receeve", "receive", "reseive"], correct: 2},
+            {question: "Correct spelling is:", options: ["beleive", "believe", "belive", "beleeve"], correct: 1},
+            {question: "Correct spelling is:", options: ["acheive", "achieve", "achive", "acheeve"], correct: 1},
+            {question: "Correct spelling is:", options: ["tommorow", "tommoroww", "tomorow", "tomorrow"], correct: 3},
+            {question: "Correct punctuation:", options: ["where is Ali.", "Where is Ali", "Where is Ali?", "Where is ali?"], correct: 2},
+            {question: "Correct punctuation:", options: ["I am happy,", "I am happy.", "I am happy!", "I am happy?"], correct: 1},
+            {question: "Correct punctuation:", options: ['The teacher said “Sit down”.', 'The teacher said, Sit down.', 'The teacher said, “Sit down.”', 'The teacher said “Sit down.'], correct: 2},
+            {question: "Correct capitalization:", options: ["she went to islamabad.", "She went to Islamabad.", "She went to islamabad.", "she went to Islamabad."], correct: 1},
+            {question: "Correct spelling is:", options: ["goverment", "governmnet", "govarnment", "government"], correct: 3},
+            {question: "The room is cleaned daily. (Active)", options: ["They cleaned the room daily.", "They clean the room daily.", "They cleaning the room daily.", "They were cleaning the room daily."], correct: 1},
+            {question: "The letter was written by Ali. (Active)", options: ["Ali writes the letter.", "Ali wrote the letter.", "Ali is writing the letter.", "Ali will write the letter."], correct: 1},
+            {question: "They will announce the result tomorrow. (Passive)", options: ["The result is announcing tomorrow.", "The result was announced tomorrow.", "The result will be announced tomorrow.", "The result has been announced tomorrow."], correct: 2},
+            {question: "The homework has been done. (Active)", options: ["The homework is doing.", "The homework was done.", "They have done the homework.", "They did the homework."], correct: 2},
+            {question: "They are singing a song. (Passive)", options: ["A song was sung by them.", "A song is being sung by them.", "A song has been sung by them.", "A song will be sung by them."], correct: 1},
+            {question: "The match will be played tomorrow. (Active)", options: ["They play the match tomorrow.", "They played the match tomorrow.", "They will play the match tomorrow.", "They are playing the match tomorrow."], correct: 2},
+            {question: "The work was finished yesterday. (Active)", options: ["The work finishes yesterday.", "The work finish yesterday.", "They finished the work yesterday.", "They finishes the work yesterday."], correct: 2},
+            {question: "A new road is being built. (Active)", options: ["They built a new road.", "They are building a new road.", "They build a new road.", "They were building a new road."], correct: 1},
+            {question: "The song was sung by her. (Active)", options: ["She sings the song.", "She sang the song.", "She is singing the song.", "She will sing the song."], correct: 1},
+            {question: "The book will be read by the students. (Active)", options: ["The students reads the book.", "The students reading the book.", "The students will read the book.", "The students read the book."], correct: 2},
+            {question: 'He said, “I am tired.” (Indirect)', options: ["He said that he is tired.", "He said that he was tired.", "He said he was tired.", "He says that he is tired."], correct: 1},
+            {question: 'She said to me, “Close the door.” (Indirect)', options: ["She said me to close the door.", "She said that close the door.", "She told me to close the door.", "She tells me to close the door."], correct: 2},
+            {question: 'He said, “I have finished my work.” (Indirect)', options: ["He said he has finished his work.", "He said that he had finished his work.", "He told he finished his work.", "He says that he had finished his work."], correct: 1},
+            {question: 'She said, “I will go tomorrow.” (Indirect)', options: ["She said that she will go tomorrow.", "She said that she would go the next day.", "She said she would go tomorrow.", "She said she go next day."], correct: 1},
+            {question: 'Ali said, “Don’t be late.” (Indirect)', options: ["Ali said me not to be late.", "Ali told me not to be late.", "Ali told not be late.", "Ali said not be late."], correct: 1},
+            {question: 'The teacher said, “Be quiet.” (Indirect)', options: ["The teacher said us be quiet.", "The teacher ordered us to be quiet.", "The teacher told be quiet.", "The teacher asked us quiet."], correct: 1},
+            {question: 'He said, “Where are you going?” (Indirect)', options: ["He asked where you are going.", "He asked where I was going.", "He asked me where I am going.", "He told me where you were going."], correct: 1},
+            {question: 'The boy said, “I like apples.” (Indirect)', options: ["The boy say that he liked apples.", "The boy said that he liked apples.", "The boy said that he likes apples.", "The boy told he liked apples."], correct: 1},
+            {question: "“As busy as a bee” is a:", options: ["metaphor", "simile", "irony", "exaggeration"], correct: 1},
+            {question: "“The wind whispered through the trees.” →", options: ["metaphor", "simile", "personification", "hyperbole"], correct: 2},
+            {question: "“The classroom was a zoo.” →", options: ["simile", "metaphor", "exaggeration", "personification"], correct: 1},
+            {question: "“I’ve told you a million times.” →", options: ["simile", "metaphor", "hyperbole", "personification"], correct: 2},
+            {question: "“He fought like a lion.” →", options: ["metaphor", "simile", "hyperbole", "irony"], correct: 1},
+            {question: "Meaning of “once in a blue moon”:", options: ["very often", "very rarely", "every day", "always"], correct: 1},
+            {question: "Meaning of “spill the beans”:", options: ["waste food", "reveal a secret", "plant seeds", "hide money"], correct: 1},
+            {question: "Meaning of “break the ice”:", options: ["crack ice", "start a conversation", "stop a game", "break a glass"], correct: 1},
+            {question: "Meaning of “hit the sack”:", options: ["beat a bag", "go to sleep", "eat food", "play games"], correct: 1},
+            {question: "Meaning of “under the weather”:", options: ["enjoying sun", "feeling sick", "very happy", "playing outside"], correct: 1},
+            {question: "Which is a compound sentence?", options: ["She sings beautifully.", "I wanted to go, but it was raining.", "Because it rained, we stayed inside.", "Playing in the park."], correct: 1},
+            {question: "Which is a complex sentence?", options: ["He laughed and clapped.", "I stayed home because it was raining.", "He washed and dried the car.", "She reads and writes daily."], correct: 1},
+            {question: "Identify the simple sentence.", options: ["Although he was late, he joined us.", "The birds chirped.", "She wanted tea, but I wanted coffee.", "When he came, we left."], correct: 1},
+            {question: "Identify the main clause: “When she arrived, we started dinner.”", options: ["When she arrived", "we started dinner", "arrived", "when"], correct: 1},
+            {question: "Identify the subordinate clause: “She said that she was tired.”", options: ["She said", "that she was tired", "she", "was tired"], correct: 1},
+            {question: "Which is a declarative sentence?", options: ["Sit down!", "The sky is blue.", "Are you ready?", "Wow!"], correct: 1},
+            {question: "Which is an interrogative sentence?", options: ["Open the door.", "Where are you going?", "She is my sister.", "What a game!"], correct: 1},
+            {question: "Which is an imperative sentence?", options: ["He is tall.", "Are you happy?", "Please sit down.", "Wow!"], correct: 2},
+            {question: "Which is an exclamatory sentence?", options: ["He goes to school.", "Is he going to school?", "What a beautiful flower!", "Close the door."], correct: 2},
+            {question: "Which is a relative clause in this sentence: “The boy who is tall is my brother.”", options: ["The boy", "who is tall", "is my brother", "tall"], correct: 1},
+            {question: "Which is an adverb of frequency?", options: ["quickly", "tomorrow", "always", "inside"], correct: 2},
+          
